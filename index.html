@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FieldGuard – Heat-Risk Simulation</title>
+<style>
+:root{--bg:#f3f5f2;--card:#fff;--ink:#16221a;--muted:#667369;--line:#e1e6df;--accent:#2f7d4f;--ok:#1fa971;--warn:#e8a317;--bad:#e5484d;--t:#e0701f;--shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1511;--card:#18211b;--ink:#e8f0ea;--muted:#92a398;--line:#27342b;--accent:#5fcf8a;--ok:#3ddc97;--warn:#ffc53d;--bad:#ff6b6f;--t:#ff9d57;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1511;--card:#18211b;--ink:#e8f0ea;--muted:#92a398;--line:#27342b;--accent:#5fcf8a;--ok:#3ddc97;--warn:#ffc53d;--bad:#ff6b6f;--t:#ff9d57;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px}
+h1{font-size:20px;margin:0}h1 small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--accent)}button.on,button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{display:grid;gap:14px;padding:0 20px 30px;max-width:1240px;margin:0 auto;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;min-width:0}
+.wide{grid-column:1/-1}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;font-weight:600}
+.banner{margin:0 20px 14px;padding:9px 14px;border-radius:12px;background:color-mix(in srgb,var(--warn) 16%,var(--card));border:1px solid var(--warn);font-size:13px;max-width:1200px}
+.oled{background:#06100a;color:#7dffa8;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;padding:10px 12px;border:3px solid #223;height:112px;overflow:hidden;white-space:pre}
+.oled.err{color:#ff8b8b}
+.pill{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:700;color:#fff;background:var(--ok);transition:background .4s}
+.pill.l1{background:var(--warn);color:#2a1d00}.pill.l2{background:var(--bad);animation:pu 1s infinite alternate}
+@keyframes pu{to{box-shadow:0 0 18px var(--bad)}}
+.buz{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--line);vertical-align:middle;margin-right:6px}
+.buz.go{background:var(--bad);animation:bz .15s 6}@keyframes bz{50%{transform:scale(1.7)}}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.tile span{font-size:12px;color:var(--muted)}
+.term{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.term u{text-decoration:none;width:150px;color:var(--muted)}.term .bar{flex:1;height:9px;background:var(--line);border-radius:6px;overflow:hidden}
+.term .bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.term em{width:26px;font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+.big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.chartwrap{position:relative}canvas{width:100%;height:300px;display:block}
+#tip{position:absolute;pointer-events:none;background:#16221a;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;display:none;white-space:pre}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:13px}.ctl label{color:var(--muted);min-width:78px}
+input[type=range]{accent-color:var(--accent)}
+.log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);min-height:92px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 12px}
+.leg{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>FieldGuard<small>Heat-risk awareness for agricultural workers · MYOSA wearable · risk indicators, not a diagnosis</small></h1>
+  <div class="row">
+    <b id="clock" style="font-variant-numeric:tabular-nums;font-size:18px">08:00:00</b>
+    <button id="play" class="primary">❚❚ Pause</button><button id="reset">↺ Reset</button>
+    <select id="speed" title="Simulated minutes per real second"><option value="60">1 min/s</option><option value="300">5 min/s</option><option value="600" selected>10 min/s</option><option value="1800">30 min/s</option></select>
+  </div>
+</header>
+<div class="banner"><b>Synthetic simulation.</b> All sensor values are generated (seeded, repeatable) and the risk logic is the paper’s Table 3 rule set with its provisional thresholds. Nothing here is measured from a worker.</div>
+<main>
+  <section class="card"><h2>Wearable OLED &amp; buzzer</h2>
+    <div class="oled" id="oled"></div>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><span id="lvl" class="pill">LOW · Normal</span><span><span class="buz" id="buz"></span><span id="buzT" style="font-size:13px;color:var(--muted)">buzzer idle</span></span></div>
+    <label style="font-size:13px;color:var(--muted);display:block;margin-top:8px"><input type="checkbox" id="snd"> play buzzer sound</label>
+  </section>
+
+  <section class="card"><h2>Sensor readings (1 Hz env · 50 Hz motion)</h2>
+    <div class="tiles">
+      <div class="tile"><span>Temperature BMP180 (smoothed)</span><b id="vT">–</b></div>
+      <div class="tile"><span>Pressure (context only)</span><b id="vP">–</b></div>
+      <div class="tile"><span>Light APDS9960 (clear)</span><b id="vL">–</b><span id="vLc"></span></div>
+      <div class="tile"><span>Dynamic RMS (2 s window)</span><b id="vR">–</b><span id="vC"></span></div>
+      <div class="tile"><span>Activity timer Dact</span><b id="vD">–</b></div>
+      <div class="tile"><span>Rest now / last 60 min</span><b id="vRe">–</b></div>
+    </div>
+  </section>
+
+  <section class="card"><h2>Risk score S = ST + SI + SD + SR + SL</h2>
+    <div class="row" style="align-items:baseline"><span class="big" id="sTot">0</span><span style="color:var(--muted)">/ 8 · LOW ≤ 2 · MEDIUM 3–4 · HIGH ≥ 5</span></div>
+    <div id="terms"></div><div id="why" style="font-size:13px;color:var(--muted);margin-top:8px"></div>
+  </section>
+
+  <section class="card wide"><h2>Work shift timeline (hover for values)</h2>
+    <div class="leg"><i style="background:var(--t)"></i>Temperature (dashed: 30 / 35 °C)<i style="background:var(--warn)"></i>Score level bars<i style="background:#8ab"></i>Activity strip: rest / light / vigorous</div>
+    <div class="chartwrap"><canvas id="ch"></canvas><div id="tip"></div></div>
+  </section>
+
+  <section class="card"><h2>Scenario controls</h2>
+    <div class="ctl"><label>Mode</label><button id="mAuto" class="on">Auto shift script</button><button id="mMan">Manual</button></div>
+    <div class="ctl"><label>Activity</label><button data-a="R">Rest</button><button data-a="L">Light</button><button data-a="M">Vigorous</button></div>
+    <div class="ctl"><label>Light</label><button data-s="1">Sun</button><button data-s="0">Shade</button></div>
+    <div class="ctl"><label>Demo offset</label><input type="range" id="off" min="0" max="10" step="0.5" value="0"><span id="offV">+0 °C</span></div>
+    <div class="ctl"><label>Faults</label><button id="fault">Disconnect sensor</button><button id="wifi" class="on">Wi-Fi on</button></div>
+  </section>
+
+  <section class="card"><h2>Cloud link (Firebase, simulated)</h2>
+    <div class="row" style="font-size:13px;margin-bottom:6px"><span>Sent: <b id="cSent">0</b></span><span>Buffered: <b id="cQ">0</b></span><span style="color:var(--muted)">live every 5 s · history 1/min · immediate on level change</span></div>
+    <div class="log" id="log"></div>
+  </section>
+
+  <section class="card wide"><h2>Scripted scenario checks (Table 3)</h2>
+    <button id="runChk">Run checks</button><div id="chk" style="margin-top:10px"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),C=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const T0=8*3600,T1=16*3600,PI=Math.PI,NAMES={R:"Rest",L:"Light",M:"Vigorous"},LV=["LOW · Normal","MEDIUM · Caution","HIGH · Warning"];
+// [startMin, endMin, class, sun] from 08:00 — a plausible shift with a short pause and a lunch break
+const SCRIPT=[[0,40,"L",0],[40,150,"M",1],[150,155,"R",0],[155,270,"M",1],[270,330,"R",0],[330,480,"M",1]];
+
+/* ----- the paper’s risk rule (Table 3); T in °C, dact / rest60 in minutes ----- */
+function score(T,c,dact,rest60,strong){
+  const ST=T<30?0:T<35?1:2, SI=c==="R"?0:c==="L"?1:2, SD=dact<30?0:dact<60?1:2,
+        SR=(dact>=30&&rest60<10)?1:0, SL=strong?1:0, S=ST+SI+SD+SR+SL;
+  return {ST,SI,SD,SR,SL,S,lvl:S<=2?0:S<=4?1:2};
+}
+
+/* ----- seeded generator so every run is repeatable ----- */
+let seed;const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*PI*rnd());
+const amb=sec=>{const h=8+sec/3600;return 20+16*Math.max(0,Math.sin(PI*(h-6)/14))};
+const genRms=c=>c==="R"?Math.abs(.02+.012*gauss()):c==="L"?Math.min(.145,Math.max(.055,.09+.025*gauss())):Math.max(.16,.24+.07*gauss());
+
+let S,mode="auto",man={a:"R",s:0},fault=false,wifi=true,playing=true,acc=0,hover=null,lastBeep=0;
+function reset(){
+  seed=7;
+  S={t:T0,conf:"R",pend:"R",pc:0,dact:0,drest:0,ring:new Uint8Array(3600),ri:0,rsum:0,bias:.3,tb:[],T:amb(0),P:1008,clear:700,strong:false,rms:.02,
+     level:0,cand:0,cc:0,sc:score(0,"R",0,0,false),hist:[],q:[],sent:0,log:[],true:"L",rec:null};
+  $("#log").textContent="";logs();draw();ui();
+}
+function scene(sec){
+  if(mode==="man")return[man.a,man.s];
+  const m=sec/60;for(const e of SCRIPT)if(m>=e[0]&&m<e[1])return[e[2],e[3]];return["R",0];
+}
+function step(){
+  const sec=S.t-T0,[cls,sun]=scene(sec);S.true=cls;
+  if(!fault){
+    let c=cls;if(c==="R"&&rnd()<.015)c="L";           // occasional spurious hand movement
+    const rms=genRms(c),raw=rms<.05?"R":rms<.15?"L":"M";S.rms=rms;
+    if(raw===S.conf){S.pc=0;S.pend=raw}else if(raw===S.pend)S.pc++;else{S.pend=raw;S.pc=1}
+    if(S.pc>=3){S.conf=S.pend;S.pc=0}                  // class change only after 3 consecutive windows
+    if(S.conf==="R")S.drest++;else{S.drest=0;S.dact++}
+    if(S.drest>=600)S.dact=0;                          // activity timer resets only after 10 min of rest
+    const f=S.conf==="R"?1:0;S.rsum+=f-S.ring[S.ri];S.ring[S.ri]=f;S.ri=(S.ri+1)%3600;
+    S.bias+=((S.conf==="R"?.3:1.2)-S.bias)*.003;       // body/board heat bias on BMP180
+    const off=+$("#off").value;
+    S.tb.push(amb(sec)+S.bias+off+.15*gauss());if(S.tb.length>10)S.tb.shift();
+    S.T=S.tb.reduce((a,b)=>a+b,0)/S.tb.length;
+    S.P=1008+.3*gauss();S.clear=sun?38000+8000*rnd():700+300*rnd();S.strong=S.clear>10000;
+    if((S.t-T0)%5===0)cycle();
+  }
+  if((S.t-T0)%10===0)S.hist.push({t:S.t,T:S.T,S:S.sc.S,l:S.level,c:fault?null:S.conf});
+  S.t++;
+}
+function cycle(){                                      // one decision cycle (5 s)
+  S.sc=score(S.T,S.conf,S.dact/60,S.rsum/60,S.strong);
+  const tg=S.sc.lvl;
+  if(tg===S.level){S.cc=0;S.cand=tg}else{
+    if(tg===S.cand)S.cc++;else{S.cand=tg;S.cc=1}
+    if(S.cc>=3){const up=tg>S.level;S.level=tg;S.cc=0;S.cand=tg;if(up)beep();send("level change")}
+  }
+  if((S.t-T0)%60===0)send("history");
+}
+function send(why){
+  const r={t:clk(S.t),T:+S.T.toFixed(1),P:+S.P.toFixed(0),L:S.strong?"strong":"low",act:NAMES[S.conf],Dact:Math.round(S.dact/60),Drest:Math.round(S.drest/60),risk:LV[S.level].split(" ")[0],sim:true};
+  S.rec=r;
+  if(wifi){S.sent++;S.log.push(clk(S.t)+"  → "+why)}else{if(S.q.length>=120)S.q.shift();S.q.push(r);S.log.push(clk(S.t)+"  buffered ("+why+")")}
+  if(S.log.length>6)S.log.shift();logs();
+}
+function logs(){$("#log").textContent=S.log.join("\n")+(S.rec?"\n"+JSON.stringify(S.rec):"")}
+function beep(){
+  const n=S.level===2?3:1;lastBeep=performance.now();$("#buz").classList.remove("go");void $("#buz").offsetWidth;$("#buz").classList.add("go");
+  $("#buzT").textContent=n+(n>1?" beeps (warning)":" short beep (caution)");
+  if($("#snd").checked)try{const a=beep.ctx||(beep.ctx=new AudioContext());for(let i=0;i<n;i++){const o=a.createOscillator(),g=a.createGain();o.frequency.value=n>1?1000:700;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start(a.currentTime+i*.25);o.stop(a.currentTime+i*.25+.12)}}catch(e){}
+}
+const clk=t=>{const h=t/3600|0,m=(t%3600)/60|0,s=t%60|0;return[h,m,s].map(v=>String(v).padStart(2,"0")).join(":")};
+
+/* ----- UI ----- */
+function ui(){
+  $("#clock").textContent=clk(S.t);
+  const o=$("#oled");o.className="oled"+(fault?" err":"");
+  const lines=fault?["FieldGuard  "+clk(S.t).slice(0,5),"","SENSOR ERROR","retrying..."]:
+    ["FieldGuard  "+clk(S.t).slice(0,5),"T "+S.T.toFixed(1)+"C  Act:"+NAMES[S.conf].slice(0,4),"Risk: "+["NORMAL","CAUTION","WARNING"][S.level],
+     ["Monitoring...","Rest break advised","STOP! REST. Follow safety"][S.level]+($("#off").value>0?"\nSIMULATED +"+$("#off").value+"C":"")];
+  o.textContent=lines.join("\n");
+  const p=$("#lvl");p.textContent=LV[S.level];p.className="pill l"+S.level;
+  $("#vT").textContent=fault?"–":S.T.toFixed(1)+" °C";$("#vP").textContent=fault?"–":S.P.toFixed(0)+" hPa";
+  $("#vL").textContent=fault?"–":Math.round(S.clear);$("#vLc").textContent=S.strong?"strong sun-like exposure":"shade / indoor";
+  $("#vR").textContent=fault?"–":S.rms.toFixed(3)+" g";$("#vC").textContent="class: "+NAMES[S.conf];
+  $("#vD").textContent=(S.dact/60).toFixed(0)+" min";$("#vRe").textContent=(S.drest/60).toFixed(0)+" / "+(S.rsum/60).toFixed(0)+" min";
+  const s=S.sc,t=[["Temperature ST",s.ST,2],["Intensity SI",s.SI,2],["Activity duration SD",s.SD,2],["Rest deficit SR",s.SR,1],["Light exposure SL",s.SL,1]];
+  $("#terms").innerHTML=t.map(x=>`<div class="term"><u>${x[0]}</u><div class="bar"><i style="width:${100*x[1]/x[2]}%"></i></div><em>${x[1]}/${x[2]}</em></div>`).join("");
+  $("#sTot").textContent=s.S;
+  const d=t.filter(x=>x[1]>0).map(x=>x[0].split(" ")[0].toLowerCase());
+  $("#why").textContent=fault?"No risk estimate while a sensor is in error; the last level is held.":d.length?"Contributing: "+d.join(", ")+". Level changes apply after 3 consecutive 5 s cycles.":"No contributing factors.";
+  $("#cSent").textContent=S.sent;$("#cQ").textContent=S.q.length;
+  if(S.level===2&&!fault&&performance.now()-lastBeep>8000)beep();
+  if(S.level<2&&performance.now()-lastBeep>2500)$("#buzT").textContent="buzzer idle";
+}
+
+/* ----- timeline chart ----- */
+function draw(){
+  const cv=$("#ch"),r=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+  const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);
+  const W=r.width,H=r.height,L=36,R=8,pw=W-L-R,X=t=>L+(t-T0)/(T1-T0)*pw;
+  const tp=[6,.5*H],sp=[.54*H,.86*H],ap=[.9*H,.97*H],muted=C("--muted"),line=C("--line"),cols=[C("--ok"),C("--warn"),C("--bad")];
+  const YT=v=>tp[1]-(v-20)/25*(tp[1]-tp[0]),YS=v=>sp[1]-v/8*(sp[1]-sp[0]);
+  x.font="11px system-ui";x.fillStyle=muted;x.strokeStyle=line;x.lineWidth=1;
+  for(let h=8;h<=16;h+=2){x.beginPath();x.moveTo(X(h*3600),tp[0]);x.lineTo(X(h*3600),ap[1]);x.stroke();x.fillText(String(h).padStart(2,"0")+":00",X(h*3600)-14,H-1)}
+  x.setLineDash([4,4]);[30,35].forEach(v=>{x.beginPath();x.moveTo(L,YT(v));x.lineTo(W-R,YT(v));x.stroke();x.fillText(v+"°",4,YT(v)+4)});
+  [2.5,4.5].forEach(v=>{x.beginPath();x.moveTo(L,YS(v));x.lineTo(W-R,YS(v));x.stroke()});x.setLineDash([]);
+  x.fillText("S",14,YS(4));x.fillText("0",18,YS(0));x.fillText("8",18,YS(8)+8);
+  const h=S.hist,aC={R:"#8aa59a",L:"#e8c14a",M:"#e5484d"};
+  h.forEach(p=>{const w=Math.max(1,pw*10/(T1-T0)+.5);x.fillStyle=cols[p.l]+"aa";const y=YS(p.S);x.fillRect(X(p.t),y,w,sp[1]-y);
+    x.fillStyle=p.c?aC[p.c]:"#444";x.fillRect(X(p.t),ap[0],w,ap[1]-ap[0])});
+  x.strokeStyle=C("--t");x.lineWidth=2;x.beginPath();h.forEach((p,i)=>i?x.lineTo(X(p.t),YT(p.T)):x.moveTo(X(p.t),YT(p.T)));x.stroke();
+  if(hover!=null){const hx=hover;x.strokeStyle=muted;x.lineWidth=1;x.beginPath();x.moveTo(hx,tp[0]);x.lineTo(hx,ap[1]);x.stroke();
+    const t=T0+(hx-L)/pw*(T1-T0),p=h[Math.round((t-T0)/10)],tip=$("#tip");
+    if(p){tip.style.display="block";tip.style.left=Math.min(hx+12,W-150)+"px";tip.style.top="8px";
+      tip.textContent=clk(p.t)+"\nTemp "+p.T.toFixed(1)+" °C\nScore "+p.S+" · "+LV[p.l]+"\nActivity "+(p.c?NAMES[p.c]:"sensor error")}else tip.style.display="none"}
+  else $("#tip").style.display="none";
+}
+$("#ch").addEventListener("mousemove",e=>{hover=e.clientX-e.target.getBoundingClientRect().left;draw()});
+$("#ch").addEventListener("mouseleave",()=>{hover=null;draw()});
+
+/* ----- controls ----- */
+const setMode=m=>{mode=m;$("#mAuto").classList.toggle("on",m==="auto");$("#mMan").classList.toggle("on",m==="man")};
+$("#mAuto").onclick=()=>setMode("auto");$("#mMan").onclick=()=>setMode("man");
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{man.a=b.dataset.a;setMode("man")});
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{man.s=+b.dataset.s;setMode("man")});
+$("#off").oninput=e=>$("#offV").textContent="+"+e.target.value+" °C";
+$("#fault").onclick=()=>{fault=!fault;$("#fault").classList.toggle("on",fault);$("#fault").textContent=fault?"Reconnect sensor":"Disconnect sensor"};
+$("#wifi").onclick=()=>{wifi=!wifi;const b=$("#wifi");b.classList.toggle("on",wifi);b.textContent=wifi?"Wi-Fi on":"Wi-Fi off";
+  if(wifi&&S.q.length){S.log.push(clk(S.t)+"  uploaded "+S.q.length+" buffered records in order");S.sent+=S.q.length;S.q=[];logs()}};
+$("#play").onclick=()=>{playing=!playing;$("#play").textContent=playing?"❚❚ Pause":"▶ Play"};
+$("#reset").onclick=()=>{reset();playing=true;$("#play").textContent="❚❚ Pause"};
+$("#runChk").onclick=()=>{
+  const cases=[["T 25 °C, rest, shade",[25,"R",0,0,0],0],["T 31, light, Dact 10",[31,"L",10,0,0],0],["T 31, light, Dact 35, rest 30 min",[31,"L",35,30,0],1],
+   ["T 36, vigorous, Dact 20, sun",[36,"M",20,0,1],2],["T 36, vigorous, Dact 65, rest 5, sun",[36,"M",65,5,1],2],["T 32, vigorous, Dact 35, rest 2",[32,"M",35,2,0],2],
+   ["T 29, light, Dact 40, rest 15, sun",[29,"L",40,15,1],1],["T 36, rest, shade",[36,"R",0,0,0],0],["T 34.9, vigorous, Dact 29, sun (SR not yet evaluated)",[34.9,"M",29,0,1],1]];
+  $("#chk").innerHTML="<table><tr><th>Scenario</th><th>Score</th><th>Expected</th><th>Got</th><th></th></tr>"+cases.map(c=>{const r=score(...c[1]);
+    return`<tr><td>${c[0]}</td><td>${r.S}</td><td>${LV[c[2]]}</td><td>${LV[r.lvl]}</td><td>${r.lvl===c[2]?"✅":"❌"}</td></tr>`}).join("")+"</table>";
+};
+
+/* ----- main loop ----- */
+let last=performance.now(),lastDraw=0;
+function frame(n){
+  const dt=Math.min(.1,(n-last)/1000);last=n;
+  if(playing&&S.t<T1){acc+=dt*(+$("#speed").value);while(acc>=1&&S.t<T1){step();acc--}}
+  if(S.t>=T1&&playing){playing=false;$("#play").textContent="▶ Play"}
+  ui();if(n-lastDraw>90){lastDraw=n;draw()}
+  requestAnimationFrame(frame);
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+reset();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
