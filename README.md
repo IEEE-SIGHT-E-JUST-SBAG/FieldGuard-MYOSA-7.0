@@ -83,7 +83,12 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/FieldGuard-MYOSA-7
 
 **Live demonstration video (activity tracking, risk escalation and fault handling)**
 
-<https://www.youtube.com/watch?v=zz4ow4iH4JU>
+<p align="center">
+<a href="https://www.youtube.com/watch?v=zz4ow4iH4JU" target="_blank">
+<img src="https://img.youtube.com/vi/zz4ow4iH4JU/maxresdefault.jpg" width="800" alt="Click to watch the FieldGuard demo on YouTube">
+</a><br/>
+<i>Click to watch the FieldGuard demo on YouTube</i>
+</p>
 
 ---
 
