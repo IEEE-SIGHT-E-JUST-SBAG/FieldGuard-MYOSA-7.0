@@ -75,7 +75,7 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/FieldGuard-MYOSA-7
 </p>
 
 <p align="center">
-<img src="/assets/images/FieldGuard/fieldguard-app.jpg" width="800"><br/>
+<img src="/assets/images/FieldGuard/fieldguard-app.png" width="800"><br/>
 <i>Flutter supervisor app with live cards, charts and alerts</i>
 </p>
 
