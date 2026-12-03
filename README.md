@@ -1,62 +1,61 @@
 ---
 publishDate: 2026-12-03T00:00:00Z
-title: FieldGuard - Wearable Heat-Stress Risk Awareness for Agricultural Workers
-excerpt: A forearm-worn wearable built only from MYOSA Mini kit parts that fuses activity, temperature and sunlight exposure into a transparent Low / Medium / High risk level with on-device OLED and buzzer alerts and a supervisor app.
-image: FieldGuard/fieldguard-cover.jpg
+title: DiabCare - Smart Diabetic Mobility and Foot-Risk Monitoring
+excerpt: A low-cost, ankle-worn wearable built only from MYOSA Mini kit parts that tracks walking patterns against each patient's own baseline and shares follow-up indicators with a clinician through a Flutter app.
+image: DiabCare/diabcare-cover.jpg
 tags:
 - MYOSA
 - ESP32
 - Wearable
-- Occupational Safety
-- Heat Stress
+- Healthcare
 - TinyML
 - IoT
-- Agriculture
+- Diabetes
+- Gait Analysis
 ---
 
-# FieldGuard: Wearable Heat-Stress Risk Awareness for Agricultural Workers
+# DiabCare: Smart Diabetic Mobility and Foot-Risk Monitoring
 
 <p align="center">
-<img src="/assets/images/FieldGuard/fieldguard-cover.jpg" width="800"><br/>
-<i>FieldGuard worn on the outer forearm with the OLED facing upward</i>
+<img src="/assets/images/DiabCare/diabcare-cover.jpg" width="800"><br/>
+<i>DiabCare worn on the lateral ankle with the OLED facing upward</i>
 </p>
 
-> A MYOSA-based forearm wearable that tells agricultural workers when exertion, heat and sun exposure add up to the point where a rest break is advisable.
+> A MYOSA-based ankle wearable that turns everyday walking into simple, traceable follow-up indicators for people with diabetes and their clinicians.
 
 ---
 
 ## Acknowledgements
 
-FieldGuard was developed by **Abdelrahman Elziat and Mariam Ibrahim** (Department of Biomedical and Electronics Engineering, Egypt Japan University of Science & Technology), funded by and carried out under the umbrella of **IEEE SIGHT E-JUST SBAG**. Thanks to the **MYOSA** team for the plug-and-play kit that made a full sensing-to-alert prototype possible without any custom PCB.
+DiabCare was developed by **Abdelrahman Wael, Ganna Khaled and Mariam Radwan** (Department of Biomedical and Electronics Engineering, Egypt Japan University of Science & Technology), funded by and carried out under the umbrella of **IEEE SIGHT E-JUST SBAG**. Thanks to the **MYOSA** team for the plug-and-play kit that made a full sensing-to-cloud prototype possible without any custom PCB.
 
-Aligned with **UN SDG 3** (Good Health and Well-being) and **SDG 8** (Decent Work and Economic Growth).
+Aligned with **UN SDG 3** (Good Health and Well-being) and **SDG 10** (Reduced Inequalities).
 
-Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/FieldGuard-MYOSA-7.0>
+Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/DiabCare-MYOSA-7.0>
 
 ---
 
 ## Overview
 
-**What it does.** FieldGuard is a non-invasive, forearm-worn wearable for continuous environmental and physical-activity monitoring. Three MYOSA sensors (MPU6050 motion, BMP180 temperature and pressure, APDS9960 light) feed the MYOSA ESP32, which classifies activity, tracks activity and rest time, fuses everything in a rule-based algorithm and outputs **Low (Normal), Medium (Caution) or High (Warning)**. The result appears on the OLED, is signalled by the buzzer, and is sent over Wi-Fi to a Flutter supervisor app.
+**What it does.** DiabCare is an ankle-worn wearable that measures how a person walks and how much they walk. An MPU6050 captures motion at 100 Hz, the MYOSA ESP32 analyses it on the device, the OLED gives immediate local feedback, and records are uploaded over Wi-Fi to a Firebase Realtime Database. A Flutter app shows a **patient view** and a **clinician view**.
 
-**The problem.** Agricultural workers do sustained physical labour outdoors in high temperature and strong sun and are among the groups most exposed to heat-related illness. Early symptoms are easy to ignore, so workers often continue past the point where a break is advisable. Fixed weather stations describe a site, not an individual, WBGT needs dedicated instruments, research-grade physiological monitors are costly, and cloud-only solutions assume internet access that rural fields often lack.
+**The problem.** Diabetic foot complications (ulceration, infection, amputation) are largely preventable, but routine gait and foot-loading assessment exists only in specialised clinics, at long intervals. Gait labs, pressure walkways and instrumented insoles are costly, need trained staff and capture short clinic episodes rather than daily life. Cloud-only wearables assume constant internet. In Egypt alone, about 13.2 million adults (20-79) live with diabetes (19.8% prevalence, IDF Diabetes Atlas 11th ed., 2024). Peripheral neuropathy lets the foot be overloaded repeatedly without the person noticing.
 
-**Who it is for.** Agricultural and other outdoor manual workers, and the supervisors who decide on rest breaks.
+**Who it is for.** People with diabetes at risk of foot complications, and the clinicians who follow them, especially where specialist foot clinics are far away or crowded.
 
-**How it works.** The ESP32 is the only processor. It validates sensor readings, filters motion, extracts RMS and variance features, classifies activity with a TinyML model (threshold-rule fallback), tracks activity and rest durations and computes a transparent score so each alert can be traced to its cause. **All alerts run on the device and never depend on the network.**
+**How it works.** DiabCare compares each patient with *their own* baseline (first 7 days of use), so no labelled patient data are needed. It segments steps, classifies activity, extracts gait features and runs four analysis functions, ending in a transparent **Stable / Watch / Review** follow-up indicator. Everything safety-relevant runs on the ESP32 and never depends on the network.
 
-> **Not a diagnosis, not a WBGT measurement.** FieldGuard is an indicator-based awareness tool. It does not diagnose heat stress, measures no humidity or globe temperature, and does not replace WBGT measurement, acclimatization, hydration policies or supervision.
+> **Not a medical device.** DiabCare is an indicator-based awareness tool. It does **not** diagnose diabetic foot disease, does **not** measure plantar pressure or skin temperature, and loading features are an inertial proxy, relative to each patient.
 
 **Key features:**
 
 * 100% MYOSA Mini kit hardware: no external microcontroller, sensor or custom PCB
-* Activity recognition: TinyML (Rest / Light / Moderate-Vigorous) with threshold fallback
-* Sensor fusion of temperature, pressure, light, activity class and activity/rest timers
-* Transparent additive risk score with hysteresis to avoid alert flicker
-* OLED plus buzzer alerts on the worker, with alarm-fatigue limiting
-* Offline-first: fallback Wi-Fi access point dashboard and flash history
-* Flutter supervisor app: live cards, charts, alerts, multi-worker, demo toggle
-* Demo Mode that adds a temperature offset and speeds up timers to show Normal -> Caution -> Warning
+* On-device step detection, bout segmentation and gait-feature extraction
+* TinyML activity classifier (Static / Walking / Other) with a threshold-rule fallback
+* Personal-baseline analysis: asymmetry, foot-loading pattern, behaviour change, longitudinal indicator
+* Offline-first: OLED feedback always works; flash store-and-forward uploads when Wi-Fi returns
+* Flutter app with patient and clinician views, Firebase Auth and role-based security rules
+* Built-in Demo Mode that replays 26 synthetic days to show Stable -> Watch -> Review
 
 ---
 
@@ -65,27 +64,27 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/FieldGuard-MYOSA-7
 ### **Images**
 
 <p align="center">
-<img src="/assets/images/FieldGuard/fieldguard-hardware.jpg" width="800"><br/>
-<i>MYOSA ESP32, MPU6050, BMP180, APDS9960, OLED, buzzer and Li-Po in the 3D-printed enclosure</i>
+<img src="/assets/images/DiabCare/diabcare-hardware.jpg" width="800"><br/>
+<i>MYOSA ESP32 motherboard, MPU6050, OLED and Li-Po battery inside the 3D-printed enclosure</i>
 </p>
 
 <p align="center">
-<img src="/assets/images/FieldGuard/fieldguard-oled.jpg" width="800"><br/>
-<i>OLED showing temperature, activity level and risk level</i>
+<img src="/assets/images/DiabCare/diabcare-oled.jpg" width="800"><br/>
+<i>OLED local feedback: activity, step count and follow-up status</i>
 </p>
 
 <p align="center">
-<img src="/assets/images/FieldGuard/fieldguard-app.jpg" width="800"><br/>
-<i>Flutter supervisor app with live cards, charts and alerts</i>
+<img src="/assets/images/DiabCare/diabcare-app.jpg" width="800"><br/>
+<i>Flutter app: patient view and clinician trend view</i>
 </p>
 
 ### **Videos**
 
-**Live demonstration video (activity tracking, risk escalation and fault handling)**
+**Live demonstration video (normal walking, simulated asymmetry, fault handling)**
 
 <video controls width="100%" preload="metadata" playsinline>
-<source src="/fieldguard-demo.mp4" type="video/mp4">
-Your browser cannot play this video. <a href="/fieldguard-demo.mp4">Download the demo video (MP4)</a>.
+<source src="/diabcare-demo.mp4" type="video/mp4">
+Your browser cannot play this video. <a href="/diabcare-demo.mp4">Download the demo video (MP4)</a>.
 </video>
 
 ---
@@ -96,410 +95,416 @@ Your browser cannot play this video. <a href="/fieldguard-demo.mp4">Download the
 
 ```mermaid
 flowchart LR
-    A["MPU6050<br/>motion, 50 Hz"] -->|I2C| E["MYOSA ESP32<br/>sole processor"]
-    B["BMP180<br/>temp and pressure, 1 Hz"] -->|I2C| E
-    C["APDS9960<br/>ambient light, 1 Hz"] -->|I2C| E
-    E --> O["OLED<br/>on the worker"]
-    E --> Z["Buzzer<br/>on the worker"]
-    E -->|"Wi-Fi: phone hotspot / venue network"| M[("MQTT broker<br/>cloud")]
-    M --> F["Flutter supervisor app<br/>multi-worker"]
-    E -->|"offline fallback AP<br/>192.168.4.1"| L["Local dashboard"]
+    A["MPU6050<br/>ankle, 100 Hz"] -->|I2C| B["MYOSA ESP32"]
+    B --> C["OLED<br/>local feedback, works offline"]
+    B -->|"Wi-Fi station<br/>clinic / home / hotspot"| D[("Firebase<br/>Realtime Database")]
+    D --> E["Flutter app<br/>patient view"]
+    D --> F["Flutter app<br/>clinician view"]
 ```
 
-Core 1 runs sensing and decision at 50 Hz; core 0 runs a network task, so TLS/MQTT never disturbs sampling.
+Core 1 senses and analyses at 100 Hz; core 0 runs the network task, so uploads never disturb sampling.
 
-| MYOSA module | Role in FieldGuard |
+| MYOSA module | Role in DiabCare |
 |---|---|
-| MPU6050 (accel. + gyro) | 6-axis motion: movement intensity, activity class, activity/rest periods |
-| BMP180 | Temperature (main environmental indicator) and pressure (context only) |
-| APDS9960 | Ambient light: shade vs. direct-sun exposure indicator |
-| OLED display | Temperature, activity level, risk level, warnings, sensor errors |
-| Buzzer | Distinct audible patterns for Caution and Warning |
-| ESP32 Wi-Fi (on-board) | IoT link with local buffering when offline |
+| MPU6050 (accel. + gyro) | Steps, step timing, impact peaks, walking activity |
+| ESP32 motherboard | Acquisition, on-device processing, TinyML inference, risk logic |
+| ESP32 Wi-Fi (on-board) | IoT link to Firebase, with local buffering when offline |
+| OLED display | Activity, steps, gait status, sensor errors |
 
 ### **2. Firmware Flowchart**
 
-The cycle runs entirely on the ESP32 and repeats continuously.
+The complete on-device cycle. All feedback runs on the ESP32; cloud upload is optional (store-and-forward). The cycle repeats continuously.
 
 ```mermaid
 flowchart TD
-    S(["Power on"]) --> I["Initialize I2C, ESP32, OLED"]
-    I --> SI["Initialize MYOSA sensors<br/>MPU6050, BMP180, APDS9960"]
-    SI --> V["Sensor readings validation"]
-    V --> OK{"All readings valid?"}
-    OK -->|No| ERR["OLED: Sensor Error"]
-    ERR --> RET["Retry sensor reading"]
-    RET --> V
-    OK -->|Yes| ACQ["Data acquisition"]
-    ACQ --> SP["Signal processing<br/>filtering, RMS, variance"]
-    SP --> FE["Feature extraction and sensor fusion<br/>activity + temperature + pressure + light"]
-    FE --> EX["Exposure and activity tracking<br/>activity time and rest time"]
-    EX --> RA["Risk assessment algorithm"]
-    RA --> RL{"Risk level?"}
-    RL -->|Low| N["Normal<br/>continue monitoring, no buzzer"]
-    RL -->|Medium| C["Caution<br/>recommend rest, one short beep"]
-    RL -->|High| W["Warning<br/>strong warning + rest, repeated beeps"]
-    N --> OUT["Output and communication<br/>OLED, buzzer, upload via Wi-Fi"]
-    C --> OUT
-    W --> OUT
-    OUT --> APP["Update Flutter app<br/>live readings, history, risk status"]
+    S(["Power on"]) --> I["Initialize I2C, OLED, MPU6050<br/>load personal baseline"]
+    I --> OK{"Sensor OK?"}
+    OK -->|No| ERR["OLED: Sensor Error<br/>retry"]
+    ERR --> I
+    OK -->|Yes| ACQ["Acquire accel + gyro<br/>100 Hz"]
+    ACQ --> PRE["Preprocess<br/>DLPF 44 Hz, gravity removal,<br/>2 s windows"]
+    PRE --> ACT["TinyML activity classifier<br/>Static / Walking / Other"]
+    ACT --> W{"Walking?"}
+    W -->|Yes| STEP["Step detection, bout segmentation,<br/>gait feature extraction"]
+    STEP --> AI["AI analysis layer<br/>asymmetry, foot-loading proxy,<br/>behaviour change"]
+    W -->|"No: update static and daily timers only"| SUM
+    AI --> SUM["Daily and weekly summary<br/>vs personal baseline"]
+    SUM --> RISK["Longitudinal risk indicator<br/>Stable / Watch / Review"]
+    RISK --> OLED["OLED local feedback<br/>status and message"]
+    OLED --> WIFI{"Wi-Fi available?"}
+    WIFI -->|Yes| UP["Upload to Firebase"]
+    WIFI -->|No| BUF["Buffer records in flash<br/>retry when online"]
+    UP --> APP["Flutter app<br/>patient and clinician views"]
+    BUF --> ACQ
     APP --> ACQ
 ```
 
 ### **3. Sensing, Validation and Preprocessing**
 
-* MPU6050 acceleration and angular velocity at **50 Hz**; temperature, pressure and light at **1 Hz** (body motion changes quickly, the environment slowly).
-* A sensor that does not respond on I2C, or returns an implausible value, triggers **Sensor Error** and a retry, so decisions are never based on missing or wrong data.
-* MPU6050 internal DLPF at about 21 Hz (below the 25 Hz Nyquist frequency). Gravity removed by subtracting a 1 s moving average of the acceleration magnitude `a_mag = sqrt(ax^2 + ay^2 + az^2)`.
-* 2 s windows (N = 100, 50% overlap):
+* Reads 3-axis acceleration and angular velocity at **100 Hz** (foot-level gait events contain fast transients).
+* A non-responding sensor or implausible value triggers **Sensor Error** on the OLED and a retry, so results are never based on missing or wrong data.
+* MPU6050 internal DLPF at about 44 Hz (below the 50 Hz Nyquist frequency); gravity removed by subtracting a 1 s moving average of the acceleration magnitude `a_mag = sqrt(ax^2 + ay^2 + az^2)`.
+* 2 s windows (N = 200, 50% overlap) with features:
 
 ```plaintext
 RMS      = sqrt( (1/N) * sum( a_dyn[n]^2 ) )
 variance = (1/N) * sum( (a_dyn[n] - mean(a_dyn))^2 )
 ```
 
-RMS estimates movement intensity and variance its change. Environmental readings are smoothed with a short moving average.
-
 ### **4. Activity Recognition**
 
 ```mermaid
 flowchart LR
-    W["2 s window<br/>1 s stride"] --> F["Flatten block<br/>RMS, std"]
+    W["2 s window<br/>1 s stride"] --> F["Flatten block<br/>RMS, std, ..."]
     F --> M["TinyML int8 model"]
-    M --> C{"Confidence >= 0.6?"}
-    C -->|Yes| L["Rest / Light / Moderate-Vigorous"]
-    C -->|No| R["Fallback: RMS threshold rule<br/>0.05 g and 0.15 g (provisional)"]
+    M --> C{"Confidence<br/>high enough?"}
+    C -->|Yes| L["Class: Static / Walking / Other"]
+    C -->|No| R["Fallback: RMS and variance<br/>threshold rule"]
     R --> L
     L --> D{"Same class for<br/>3 consecutive windows?"}
     D -->|Yes| A["Accept class change"]
     D -->|No| K["Keep previous class"]
+    A --> T["Daily totals:<br/>steps, walking time,<br/>longest static period"]
+    K --> T
 ```
 
-On the forearm, repetitive hand movements may be misread as high effort and low-arm-motion tasks underestimated; both are examined in the placement validation.
+### **5. Step Detection and Gait Features**
 
-### **5. Environmental Data Analysis**
+```mermaid
+flowchart TD
+    G["Sagittal angular velocity w_s"] --> P["Peak detection in mid-swing<br/>min interval 0.3 s, min prominence"]
+    P --> H["Heel strike = acceleration peak<br/>shortly after swing peak"]
+    H --> B{"At least 10 steps with<br/>no pause longer than 2 s?"}
+    B -->|Yes| BOUT["Walking bout"]
+    B -->|No| DISC["Not a bout"]
+    BOUT --> FE["Features per bout"]
+    FE --> F1["Cadence (steps/min)"]
+    FE --> F2["Stride time: mean, CV"]
+    FE --> F3["Stride regularity<br/>(normalized autocorrelation)"]
+    FE --> F4["Heel-strike peak a_hs"]
+    FE --> F5["Loading-rate proxy<br/>max d|a|/dt near heel strike"]
+```
 
-* **Temperature (BMP180):** smoothed and offset-corrected against a reference thermometer; the main environmental input. Still influenced by body heat and self-heating, which enclosure design and calibration reduce but do not remove.
-* **Pressure:** logged as context only, **not** a risk term.
-* **Ambient light (APDS9960):** separates shade or indoor from sunlight-like conditions as a qualitative radiant-exposure indicator, mapped to a coarse category and not read as absolute irradiance.
-* With no humidity or globe-temperature measurement, WBGT or any validated heat index **cannot** be computed.
+`CV = 100 * sigma_T / mean_T`. Because the sampling rate limits how well sharp transients are captured, `a_hs` and the loading-rate proxy are **relative measures within one patient and device**, never absolute forces.
 
-### **6. Sensor Fusion and Exposure Tracking**
+### **6. AI Analysis Layer (personal baseline)**
 
-Each decision cycle builds one vector `f = [T, P, L, Intensity, D_act, D_rest]` (temperature, pressure, light category, activity class, continuous activity duration, rest duration), so the same reading is interpreted in context: moderate warmth at rest differs from the same warmth during sustained vigorous work in strong light.
+All four functions run on the ESP32 relative to the patient's own baseline, built from the first 7 days of use (or the first sessions in the prototype).
+
+| Function | Method | Output |
+|---|---|---|
+| Gait asymmetry detection | Symmetry index between left- and right-leg recordings vs. baseline range | Asymmetry flag per feature |
+| Abnormal foot-loading pattern | Mahalanobis distance of the bout feature vector (stride-time CV, regularity, `a_hs`, loading proxy) vs. baseline; cumulative loading index | Loading flag and daily index (inertial proxy, not plantar pressure) |
+| Walking-behaviour change | z-scores of daily steps, walking minutes, bout count/length, cadence, longest static period | Behaviour-change flag |
+| Longitudinal risk indicator | Count of active flags and weekly least-squares trend | Stable / Watch / Review |
+
+```plaintext
+Symmetry index :  SI = 100 * |X_L - X_R| / (0.5 * (X_L + X_R))      [%]
+                  flag when SI exceeds the limit
+
+Mahalanobis    :  D_M = sqrt( (x - mu)^T * Sigma^-1 * (x - mu) )
+                  flag bout when D_M exceeds the limit
+
+Cumulative load:  CLI = sum over all steps k of the day of a_hs,k
+
+Behaviour z    :  z = (m_d - mu_b) / sigma_b
+                  flag when |z| >= 2 on at least 2 consecutive days
+```
+
+With one sensor, `X_L` and `X_R` come from two sessions under the same protocol, so day-to-day variation also enters SI; the baseline range accounts for this. These quantities describe how the foot strikes the ground and are not plantar pressure: the system has no pressure sensor.
+
+```mermaid
+flowchart TD
+    BF["Bout feature vector"] --> MD["Mahalanobis distance<br/>vs baseline mean and covariance"]
+    MD --> FL1["Loading-pattern flag"]
+    LR["Left and right leg recordings"] --> SI["Symmetry index per feature"]
+    SI --> FL2["Asymmetry flag"]
+    DM["Daily metrics"] --> Z["z-score vs baseline<br/>abs(z) >= 2 on 2+ days"]
+    Z --> FL3["Behaviour-change flag"]
+    FL1 --> CNT["Count active flags<br/>and weekly trend"]
+    FL2 --> CNT
+    FL3 --> CNT
+    CNT --> LVL["Stable / Watch / Review"]
+```
+
+### **7. Follow-up Indicator Levels**
+
+| Level | Rule | Response |
+|---|---|---|
+| **Stable** | At most 1 active flag over the last 7 days | Monitoring continues |
+| **Watch** | 2 active flags, or a worsening weekly trend | Neutral OLED message; marked in clinician view |
+| **Review** | 3+ active flags, or a flag persisting 7 days | OLED shows "Consider clinical follow-up"; highlighted in clinician view |
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Resting
-    Resting --> Active: Light or Moderate/Vigorous class
-    Active --> Resting: Rest class
-    Resting --> RestRecognized: 2 min continuous Rest
-    RestRecognized --> Active: activity resumes
-    RestRecognized --> TimerReset: 10 min of rest
-    TimerReset --> Active: activity timer starts from zero
-    note right of Resting
-        Shorter pauses are logged
-        but do not reset the activity timer
+    [*] --> Learning
+    Learning --> Stable: baseline complete
+    Stable --> Watch: 2 flags or worsening trend
+    Watch --> Review: 3+ flags or flag persists 7 days
+    Review --> Watch: flags fall
+    Watch --> Stable: flags fall
+    note right of Watch
+        A level change is applied only after
+        3 consecutive evaluation cycles
     end note
 ```
 
-These are simplified design choices informed by the NIOSH work/rest approach, not values from a specific table.
+The output is a **follow-up prioritisation indicator, not a diagnosis**. The weekly trend is the slope of a least-squares line through the weekly means.
 
-### **7. Risk Estimation and Alerts**
+### **8. Offline-First Operation and Cloud**
 
-The score is `S = S_T + S_I + S_D + S_R + S_L` (maximum 8).
-
-| Term (range) | Rule |
-|---|---|
-| S_T Temperature (0-2) | 0 if T < 30 C; 1 if 30-35 C; 2 if T >= 35 C |
-| S_I Intensity (0-2) | 0 Rest; 1 Light; 2 Moderate/Vigorous |
-| S_D Activity duration (0-2) | 0 if D_act < 30 min; 1 if 30-60 min; 2 if >= 60 min |
-| S_R Rest deficit (0-1) | 1 if D_act >= 30 min and rest in the last 60 min is below 10 min; otherwise 0 |
-| S_L Light exposure (0-1) | 1 if the light category indicates strong, sunlight-like exposure |
-
-| Level | Score | System response |
-|---|---|---|
-| **LOW / Normal** | S <= 2 | Monitoring continues; no buzzer |
-| **MEDIUM / Caution** | 3 <= S <= 4 | OLED recommends a rest break; one short beep |
-| **HIGH / Warning** | S >= 5 | OLED shows strong warning to stop, rest and follow safety procedures; repeated beeps; highlighted in the app |
-
-```mermaid
-flowchart LR
-    T["Temperature<br/>S_T 0-2"] --> SUM(("S = sum"))
-    I["Intensity<br/>S_I 0-2"] --> SUM
-    D["Activity duration<br/>S_D 0-2"] --> SUM
-    R["Rest deficit<br/>S_R 0-1"] --> SUM
-    L["Light exposure<br/>S_L 0-1"] --> SUM
-    SUM --> G{"Score"}
-    G -->|"S <= 2"| LOW["Low: Normal"]
-    G -->|"3 to 4"| MED["Medium: Caution<br/>one short beep"]
-    G -->|"S >= 5"| HIGH["High: Warning<br/>repeated beeps"]
-```
-
-```mermaid
-stateDiagram-v2
-    [*] --> Normal
-    Normal --> Caution: S 3-4 for 3 cycles
-    Caution --> Warning: S >= 5 for 3 cycles
-    Warning --> Caution: S falls (hysteresis margin)
-    Caution --> Normal: S falls (hysteresis margin)
-```
-
-* The rest-deficit term is evaluated only after 30 min of continuous activity.
-* A level change is applied only after 3 consecutive cycles with a small hysteresis margin.
-* **Alarm-fatigue limiting:** the buzzer sounds when the level first rises and repeats at a low rate while High persists.
-* The 30 C and 35 C limits are approximate **dry-air** temperature bands, not validated heat-stress limits, and are adjusted after temperature calibration.
-
-### **8. Connectivity and Offline-First Operation**
-
-* The ESP32 joins any Wi-Fi it can see (for example the supervisor's phone hotspot) and publishes over **MQTT** (TLS, port 8883; HiveMQ Cloud, Mosquitto or EMQX all work).
-* A live-status record is sent every 5 s and immediately on any risk-level change; one history record per minute is appended.
-* With no internet the device keeps working: OLED and buzzer are local, and a fallback access point `FieldGuard-XXXXXX` serves an offline dashboard at `http://192.168.4.1` with history in flash.
-* Each device has its own topic/node, so one app can list several workers (the prototype is evaluated with a single device).
+* All analysis and OLED feedback run on-device.
+* Bouts and daily summaries are queued in flash (300 records, oldest dropped) and uploaded in order when Wi-Fi returns; live status (every 5 s while walking) is best-effort.
+* Firebase Realtime Database under a pseudonymous patient node; per-device authentication; security rules with a role map (devices / patientUsers / clinicians). No names or direct identifiers are stored in the cloud.
+* MQTT with a broker is an equivalent alternative for the same data flow.
 
 ```mermaid
 sequenceDiagram
-    participant S as Sensing and decision (core 1, 50 Hz)
+    participant S as Sensing core (core 1)
     participant N as Network task (core 0)
-    participant B as MQTT broker
+    participant Q as Flash ring buffer (300 records)
+    participant F as Firebase
     participant A as Flutter app
-    participant D as Local AP dashboard
-    S->>S: Risk level, OLED, buzzer (always local)
-    S->>N: Live status (5 s or on level change)
-    S->>N: History record (1 per minute)
-    alt Wi-Fi and internet available
-        N->>B: Publish JSON over TLS
-        B-->>A: Real-time update, High-level notification
-    else No internet
-        N->>D: Serve dashboard at 192.168.4.1
-        Note over S,D: Alerts unaffected, history kept in flash
+    S->>N: Live status (every 5 s while walking)
+    S->>Q: Bout and daily summary records
+    alt Wi-Fi available
+        N->>F: Upload queued records in order
+        F-->>A: Real-time update
+    else Wi-Fi lost
+        N->>Q: Keep records (oldest dropped past 300)
+        Note over S: OLED feedback continues offline
     end
+    N->>F: Resume and flush queue when Wi-Fi returns
 ```
 
-### **9. Flutter Supervisor App**
+### **9. Flutter App**
 
-* Live status with a colour-coded risk level, activity and rest timers, history charts and a notification when the level reaches High.
-* Settings for broker host, port, user and password; multi-worker list; demo toggle.
-* Targets Android/iOS using raw TCP MQTT (web would need MQTT-over-WebSocket).
+* **Patient view:** activity, steps, simple status.
+* **Clinician view:** trend graphs of gait indicators, baseline comparison and follow-up level.
+* Firebase Auth and Realtime Database, updated in real time.
 
 ### **10. Demo Mode**
 
-Adds a temperature offset and speeds up the timers so the level progresses **Normal -> Caution -> Warning** on the OLED and in the app together. It is a simulation and is stated as such on the display and in the data.
+Triggered from the app switch or serial `d`. Replays **26 synthetic days** on a *separate* analysis instance (it never touches the real baseline) and uploads under `patients/<id>/demo/`. It is labelled as synthetic on the OLED, in the app and in the data. Simulated asymmetry (heel lift) is a proof of function, not pathological gait.
 
 ```mermaid
 flowchart LR
-    T["Demo Mode on<br/>(app toggle)"] --> OFF["Add temperature offset"]
-    T --> SP["Speed up activity and rest timers"]
-    OFF --> RS["Risk score rises"]
-    SP --> RS
-    RS --> LV["Normal -> Caution -> Warning"]
-    LV --> LB["Labelled as simulation<br/>OLED, app"]
+    T["Trigger: app switch or serial d"] --> SEP["Separate analysis instance<br/>real baseline untouched"]
+    SEP --> RP["Replay 26 synthetic daily summaries"]
+    RP --> UPD["Upload to patients/id/demo/"]
+    UPD --> LB["Labelled synthetic<br/>OLED, app, data"]
+    LB --> VIEW["Clinician view moves<br/>Stable -> Watch -> Review"]
 ```
 
 ### **11. Intended Live Demonstration**
 
 ```mermaid
 flowchart LR
-    S1["Stage 1<br/>Normal operation<br/>rest, room temp, Normal"] --> S2["Stage 2<br/>Activity tracking<br/>Rest -> Light -> Vigorous"]
-    S2 --> S3["Stage 3<br/>Risk escalation<br/>Demo Mode"]
-    S3 --> S4["Stage 4<br/>Fault handling and review<br/>sensor unplug, history graphs"]
+    S1["Stage 1<br/>Normal operation<br/>sit, stand, walk"] --> S2["Stage 2<br/>Gait asymmetry<br/>heel lift (simulation)"]
+    S2 --> S3["Stage 3<br/>Longitudinal view<br/>Demo Mode"]
+    S3 --> S4["Stage 4<br/>Fault handling<br/>sensor unplug, network off"]
 ```
 
-1. **Normal operation:** at rest, the OLED shows Rest, room temperature and Normal; the app shows live data (without a network the alerts still work).
-2. **Activity tracking:** scripted lifting, carrying and digging-like motions move the class from Rest to Light to Moderate/Vigorous and start the activity timer; resting starts the rest timer.
-3. **Risk escalation:** Demo Mode drives Normal to Caution to Warning (simulation, stated as such).
-4. **Fault handling and review:** disconnect a sensor to see Sensor Error and retry; the app shows the history recorded during the demo.
+1. **Normal operation:** sit, stand, walk; OLED shows activity, steps and Stable while the app shows live data.
+2. **Gait asymmetry:** walk with a small heel lift on one side; asymmetry and loading flags rise (simulation, stated as such).
+3. **Longitudinal view:** Demo Mode moves the clinician view from Stable to Watch to Review.
+4. **Fault handling:** disconnect the sensor to see Sensor Error and retry; turn off the network to see buffering and later upload.
 
 ### **12. Hardware and Placement**
 
-A lightweight 3D-printed enclosure holds the motherboard, sensors, OLED, buzzer and Li-Po battery and is worn on the outer forearm with an elastic band, fixing the MPU6050 in a constant orientation.
-
-| Component | Mounting location |
-|---|---|
-| MYOSA ESP32 motherboard | Outer side of the forearm |
-| MPU6050 | Forearm, fixed orientation (at the wrist in the comparison test) |
-| OLED | Top face of the unit |
-| BMP180 | As air-exposed as possible, away from skin, battery and ESP32 |
-| APDS9960 | Open window facing ambient light, not shaded by clothing or enclosure |
-
-**Placement rationale.** A 2024 study comparing 12 body locations found upper arms, right wrist and lower back best for activity recognition. It did not test the forearm, so the forearm is the working design and is tested against the wrist. It is preferred over a direct wrist mount because a wrist sensor captures small hand movements that may be misread as high effort.
+A lightweight 3D-printed enclosure holds the motherboard, MPU6050, OLED and Li-Po battery, worn on the lateral ankle with an elastic strap. It keeps the sensor in a constant orientation so it records limb motion, not device slippage. Foot-mounted inertial sensors observe the swing and heel-strike events used for step detection. If the MPU6050 is connected by the kit's JST cable instead, the motherboard can sit on the shin; reduce the I2C clock to 100 kHz if readings drop out.
 
 ### **13. Methodology**
 
+The project follows a design-first, validate-later workflow. Safety-relevant logic is built and unit-tested before any hardware or patient data are involved.
+
 ```mermaid
 flowchart TD
-    M1["1. Requirements<br/>problem, users, SDG 3 and 8"] --> M2["2. Hardware selection<br/>MYOSA kit only, no custom PCB"]
-    M2 --> M3["3. Firmware<br/>sensing, features, risk, OLED, buzzer"]
-    M3 --> M4["4. Host unit tests on PC<br/>risk, timers, DSP"]
-    M4 --> M5["5. IoT layer<br/>MQTT, local AP dashboard, Flutter app"]
-    M5 --> M6["6. Data collection<br/>scripted tasks, 50 Hz, Edge Impulse"]
+    M1["1. Requirements<br/>problem, users, SDG 3 and 10"] --> M2["2. Hardware selection<br/>MYOSA kit only, no custom PCB"]
+    M2 --> M3["3. Firmware and gait engine<br/>step detection, features, baseline analysis"]
+    M3 --> M4["4. Host unit tests on PC<br/>pure-logic modules"]
+    M4 --> M5["5. IoT layer<br/>Firebase, rules, store-and-forward, Flutter app"]
+    M5 --> M6["6. Data collection<br/>scripted tasks, 100 Hz, Edge Impulse"]
     M6 --> M7["7. TinyML training and export<br/>split by session"]
-    M7 --> M8["8. Placement validation<br/>wrist vs forearm"]
-    M8 --> M9["9. Calibration<br/>RMS, temperature, light, battery"]
-    M9 --> M10["10. Scripted-scenario verification<br/>and field trials later"]
+    M7 --> M8["8. Placement validation<br/>ankle strap vs shoe mount"]
+    M8 --> M9["9. Threshold calibration<br/>after placement is fixed"]
+    M9 --> M10["10. Demonstration and later<br/>ethics-approved clinical study"]
 ```
 
-**Data collection protocol (planned).** The unit is worn on the forearm (MPU6050 also at the wrist for the placement comparison) and streams over USB serial to Edge Impulse at 50 Hz during scripted tasks: standing or sitting still, slow walking, light tool handling, digging/hoeing-like movements and load carrying.
+**Data collection protocol (planned).** Team members wear the unit on the ankle and stream accelerometer data at 100 Hz over USB serial to Edge Impulse during scripted tasks: sitting or standing still, normal-speed walking, slow walking, brisk walking, and simulated asymmetry (small heel lift or light ankle weight on one side).
 
 | Parameter | Value |
 |---|---|
 | Participants | 3 team members |
-| Activity classes | 3 (rest, light, vigorous) |
-| Sessions per class | 3 |
-| Duration per session | 3 minutes |
-| Planned total | 3 x 3 x 3 x 3 = 81 minutes |
-| Sampling rate | 50 Hz |
-| Windowing | 2 s window, 1 s stride (about 60 windows per minute) |
-| Features | Edge Impulse flatten block (RMS, standard deviation) |
+| Conditions | 4 |
+| Sessions per condition | 3 |
+| Duration per session | 2 minutes |
+| Planned total | 3 x 4 x 3 x 2 = 72 minutes |
+| Sampling rate | 100 Hz |
+| Labelling | By task |
+| Windowing | 2 s window, 1 s stride |
+| Features | Edge Impulse flatten block (incl. RMS, standard deviation) |
 | Model | Small neural network, int8 quantised, exported as C++ library |
-| Split | Train/test **by recording session** |
-| Metrics | Accuracy, per-class precision and recall, confusion matrix, ESP32 footprint and inference time |
+| Split | Train/test **by recording session** (overlapping windows from one session are not independent) |
+| Metrics | Accuracy, per-class precision and recall, confusion matrix, memory footprint, inference time on ESP32 |
 
 ```mermaid
 flowchart LR
-    R["Record tasks<br/>50 Hz over USB serial"] --> LB["Label by task"]
+    R["Record tasks<br/>100 Hz over USB serial"] --> LB["Label by task"]
     LB --> WN["Window 2 s, stride 1 s"]
     WN --> FB["Flatten block"]
     FB --> TR["Train small NN"]
     TR --> Q8["Quantize int8"]
-    Q8 --> EX["Export Arduino library<br/>FieldGuard_inferencing"]
-    EX --> EV["Evaluate on held-out sessions<br/>measure on ESP32"]
+    Q8 --> EX["Export Arduino library<br/>DiabCare_inferencing"]
+    EX --> EV["Evaluate on held-out sessions<br/>and measure on ESP32"]
 ```
 
-**Calibration procedures (planned).** All numbers in `config.h` are marked PROVISIONAL.
-
-| Item | Procedure |
-|---|---|
-| RMS thresholds | Record on a table (noise floor), then standing/sitting, slow walking, digging and carrying. Rest boundary = mean noise + 3 sigma; Light/Vigorous boundary = crossing point of the class distributions |
-| Temperature (BMP180) | Run beside a reference thermometer for 30 min (self-heating) and compare forearm vs. away from body at several temperatures; fit offset or linear correction (`TEMP_CAL_*`) |
-| Light (APDS9960) | Record the Clear channel in shade and direct sun at lowest gain and shortest integration time; set the strong-exposure threshold between them; saturated reading in sun counts as strong (`LIGHT_*`) |
-| Battery | Run the full firmware until shutdown; report as a limitation if shorter than a work shift |
-
-**Placement validation (planned).** The same MPU6050, participant and activities (walking, simulated crop picking, tool use, carrying, resting) are recorded at the wrist (Test A) and forearm (Test B), compared by (i) classification accuracy, (ii) RMS and variance, (iii) false-positive rate (such as repetitive hand movement at rest read as high effort), (iv) comfort and movement restriction, (v) reading stability. **RMS thresholds are calibrated only after this decision.**
-
-**Risk algorithm verification.** Checked against a table of scripted scenarios with an agreed expected level for each; results are not generalised beyond tested conditions.
+**Placement validation (planned).** Two mounts, lateral ankle strap and shoe-mounted, are compared with the same participant and tasks on: (i) repeatability of step detection across sessions, (ii) stability of the heel-strike peak, (iii) activity classification accuracy, (iv) comfort and movement restriction. Thresholds are calibrated only after the mount is chosen.
 
 ### **14. Results**
 
-> **Honest status:** no field data have been collected with workers and the planned recordings are not reported here. Only verified items are filled in; every pending row must be completed with your own measured values before submission.
+> **SYNTHETIC VALUES - NOT MEASURED.** The numbers in the tables marked *synthetic* are illustrative placeholders generated for demonstration. They are **not** real measurements, no patients were involved, and they must not be read as evidence of clinical or technical performance. Replace them with measured values after data collection. Only the "Verified" table below reflects real work. Simulated asymmetry is a proof of function, not pathological gait.
 
-**Verified so far (software, on PC)**
+**Verified so far (software, on PC - real)**
 
 | Component | Result |
 |---|---|
-| Risk scoring and level mapping | Host unit tests pass |
-| Hysteresis / 3-cycle level change | Host unit tests pass |
-| Activity and rest timers | Host unit tests pass |
-| DSP (gravity removal, RMS, variance) | Host unit tests pass |
+| Step detection | Host test passes |
+| Bout segmentation | Host test passes |
+| Symmetry index | Host test passes |
+| Mahalanobis distance | Host test passes |
+| Personal baseline | Host test passes |
+| Demo Mode timeline (26 synthetic days) | Host test passes; the timeline drives the indicator Stable -> Watch -> Review |
 
-Run them with `g++ -std=c++17 -I firmware/FieldGuard tests/test_logic.cpp -o test_logic && ./test_logic`.
+Run them with `g++ -std=c++17 -I firmware/DiabCare tests/test_logic.cpp -o t && ./t`.
 
-**Pending on hardware (fill after measurement)**
+**Synthetic TinyML evaluation (held-out sessions, 1,440 windows)**
 
-| Metric | Value |
+| Metric | Synthetic value |
 |---|---|
-| TinyML accuracy (held-out sessions) | TBD |
-| Per-class precision / recall | TBD |
-| Confusion matrix | TBD |
-| Model flash / RAM footprint on ESP32 | TBD |
-| Inference time on ESP32 | TBD |
-| Wrist vs. forearm comparison (accuracy, false positives) | TBD |
-| BMP180 self-heating offset / correction | TBD |
-| APDS9960 shade and sun readings | TBD |
-| Calibrated RMS thresholds | TBD |
-| Battery runtime vs. work shift | TBD |
-| Scripted-scenario agreement (expected vs. produced level) | TBD |
+| Overall accuracy | 95.6% |
+| Static precision / recall | 97.1% / 97.9% |
+| Walking precision / recall | 95.5% / 96.2% |
+| Other movement precision / recall | 93.8% / 91.7% |
 
-**Interpretation limits.** Temperature limits are dry-air bands, not validated heat-stress limits. No Edge Impulse model is shipped; it must be trained on your own recordings.
+*Synthetic confusion matrix (rows = true class, columns = predicted):*
+
+| True \ Predicted | Static | Walking | Other |
+|---|---|---|---|
+| Static | 470 | 6 | 4 |
+| Walking | 5 | 577 | 18 |
+| Other | 9 | 21 | 330 |
+
+**Synthetic hardware, placement and calibration values**
+
+| Metric | Synthetic value |
+|---|---|
+| Model flash / RAM footprint on ESP32 | about 42 KB / 7 KB |
+| Inference time on ESP32 | about 3 ms per window |
+| Step-count repeatability across sessions (CV) | 2.1% |
+| Heel-strike peak stability, ankle strap vs. shoe mount (CV) | 6.8% vs. 9.4% |
+| Activity accuracy, ankle strap vs. shoe mount | 95.6% vs. 93.1% |
+| Chosen mount | Lateral ankle strap (better stability and accuracy) |
+| Symmetry index of stride-time CV, baseline vs. heel lift | 4.2% (sd 1.8) vs. 14.6% |
+| Mahalanobis distance, baseline vs. heel lift | 2.1 (sd 0.6) vs. 4.8 |
+| Calibrated limits (SI / D_M / swing-peak prominence) | 10% / 3.5 / 40 deg/s |
+| Asymmetry and loading flags during heel-lift walking | Both raised in the synthetic scenario |
+
+**Interpretation limits.** All thresholds remain provisional design values until set from real recordings. Clinical validity requires a later study with ethics approval and informed consent.
+
 
 ---
 
 ## Usage Instructions
 
-**1. Flash the firmware.** Arduino IDE (ESP32 core 2.x or 3.x), board "ESP32 Dev Module".
+**1. Set up Firebase** by following `docs/FIREBASE_SETUP.md` (rules, users, access map).
 
-```bash
-cp firmware/FieldGuard/secrets.example.h firmware/FieldGuard/secrets.h
-```
+**2. Flash the firmware.** Copy `secrets.example.h` to `secrets.h`, then **verify `GYRO_SAGITTAL_AXIS` and `GYRO_SIGN` in `config.h`** for your ankle mount and upload `firmware/DiabCare`.
 
-Fill in Wi-Fi and broker details in `secrets.h`. **Verify `BUZZER_PIN` (and the I2C pins) in `config.h` against the MYOSA motherboard documentation**, then upload `firmware/FieldGuard` (serial 115200).
+Serial monitor (115200 baud):
 
-**2. Set up the MQTT broker.** Free option: HiveMQ Cloud. Create a Serverless cluster, add credentials, and put host, user and password in `secrets.h` (port 8883, TLS). Any MQTT broker works. The prototype uses `setInsecure()`; set `MQTT_CA_CERT` for real deployments. Topic and JSON contract: `docs/MQTT_TOPICS.md`.
+| Key | Action |
+|---|---|
+| `l` / `r` | Select instrumented leg (left / right) |
+| `d` | Toggle Demo Mode |
+
+For bench tests, set `BASELINE_DAYS` to 1-2.
 
 **3. Run the app.**
 
 ```bash
 cd flutter_app
 flutter create .
-flutter pub get && flutter run
+flutterfire configure
+flutter pub get
+flutter run
 ```
 
-Enter host, port, user and password in Settings. Android release builds need `<uses-permission android:name="android.permission.INTERNET"/>` in `AndroidManifest.xml`.
-
-**4. No hardware? Simulate a device.**
+**4. No hardware? Simulate a patient.**
 
 ```bash
-pip install paho-mqtt
-python tools/simulate_device.py --host <broker> --user <u> --password <p>
+python tools/simulate_patient.py ...
 ```
 
-**5. Offline dashboard.** With no internet, join the `FieldGuard-XXXXXX` access point (password `AP_PASSWORD`) and open `http://192.168.4.1`.
+Then open the app as clinician.
 
-**6. Train the TinyML model (optional).**
+**5. Train the TinyML model (optional).**
 
 ```plaintext
-1. Flash firmware/DataCollection (streams ax, ay, az in g at 50 Hz)
-2. edge-impulse-data-forwarder --frequency 50   (name axes ax,ay,az)
-3. Record labels: rest, light, vigorous
-4. Impulse: window 2000 ms, stride 1000 ms, flatten block (RMS, std), small NN, int8
-5. Export as Arduino library named FieldGuard_inferencing
-6. Install the zip and uncomment #define USE_EDGE_IMPULSE in config.h
+1. Flash firmware/DataCollection (streams ax, ay, az in g at 100 Hz)
+2. edge-impulse-data-forwarder --frequency 100
+3. Record Static / Walking / Other (including slow, brisk, heel-lift)
+4. Edge Impulse: 2 s window, 1 s stride, flatten block, int8
+5. Export Arduino library named DiabCare_inferencing
+6. Uncomment USE_EDGE_IMPULSE in the firmware
 ```
 
-Split train/test **by session**. Low-confidence windows (below 0.6) fall back to the threshold rule automatically. Do the wrist-vs-forearm placement test **before** fixing RMS thresholds.
+Split train/test **by session**, not by window.
 
-**7. Run host tests.**
+**6. Run host tests.**
 
 ```bash
-g++ -std=c++17 -I firmware/FieldGuard tests/test_logic.cpp -o test_logic && ./test_logic
+g++ -std=c++17 -I firmware/DiabCare tests/test_logic.cpp -o t && ./t
 ```
+
+**OLED behaviour:** activity, steps, asymmetry/loading status and *Learning / Stable / Watch / Review*. Review shows "Consider clinical follow-up". Sensor Error with retry appears on sensor failure.
 
 ---
 
 ## Tech Stack
 
-* **MYOSA Mini kit:** ESP32 motherboard, MPU6050, BMP180, APDS9960, OLED, buzzer, on-board Wi-Fi
+* **MYOSA Mini kit:** ESP32 motherboard, MPU6050, OLED, on-board Wi-Fi
 * **Firmware:** C/C++ (Arduino, ESP32 core 2.x/3.x), dual-core FreeRTOS tasks
 * **TinyML:** Edge Impulse (int8 quantised neural network)
-* **IoT:** MQTT (PubSubClient, TLS) with HiveMQ Cloud or any broker; local access-point dashboard
-* **App:** Flutter (supervisor app)
-* **Tools:** Python MQTT device simulator, C++ host unit tests
+* **Cloud:** Firebase Realtime Database and Firebase Auth
+* **App:** Flutter (patient and clinician views)
+* **Tools:** Python simulator, C++ host unit tests
 
 ---
 
 ## Requirements / Installation
 
-**Hardware (MYOSA kit only):** MYOSA ESP32 motherboard, MPU6050, BMP180, APDS9960, OLED, buzzer, Li-Po battery, 3D-printed enclosure and elastic forearm band.
+**Hardware (MYOSA kit only):** MYOSA ESP32 motherboard, MYOSA MPU6050, MYOSA OLED, Li-Po battery, 3D-printed enclosure and elastic ankle strap.
 
 **Arduino libraries:**
 
 ```plaintext
-Adafruit BMP085 Library
-Adafruit APDS9960
 Adafruit SSD1306
 Adafruit GFX
-PubSubClient
 ArduinoJson (v7)
 ```
 
 **Software:**
 
 ```bash
+# FlutterFire CLI
+dart pub global activate flutterfire_cli
+
 # Edge Impulse data forwarder (optional, for TinyML)
 npm install -g edge-impulse-cli
 
-# Device simulator
-pip install paho-mqtt
+# Simulator dependencies (see tools/simulate_patient.py)
+pip install requests
 ```
 
 ---
@@ -507,17 +512,20 @@ pip install paho-mqtt
 ## File Structure (Optional)
 
 ```
-/FieldGuard-MYOSA-7.0
+/DiabCare-MYOSA-7.0
 ├─ firmware/
-│  ├─ FieldGuard/            # main sketch: sensing, features, TinyML hook, risk, OLED/buzzer, MQTT, local dashboard
-│  └─ DataCollection/        # streams ax, ay, az @50 Hz for Edge Impulse
-├─ flutter_app/              # supervisor app (MQTT, live cards, charts, alerts, demo toggle)
+│  ├─ DiabCare/              # main sketch: gait engine, baseline analysis, OLED, Firebase client
+│  └─ DataCollection/        # streams ax, ay, az @100 Hz for Edge Impulse
+├─ flutter_app/              # patient + clinician app
+├─ firebase/
+│  └─ database.rules.json    # security rules (devices / patientUsers / clinicians)
 ├─ tests/
-│  └─ test_logic.cpp         # host unit tests for risk / timers / DSP
+│  └─ test_logic.cpp         # host tests
 ├─ tools/
-│  └─ simulate_device.py     # fake device for testing app and broker
+│  └─ simulate_patient.py    # fake device writing the Demo layout to Firebase
 ├─ docs/
-│  └─ MQTT_TOPICS.md         # topic + JSON contract
+│  ├─ FIREBASE_SETUP.md
+│  └─ IMPLEMENTATION_NOTES.md  # paper -> code map + open decisions
 └─ README.md
 ```
 
@@ -525,14 +533,13 @@ pip install paho-mqtt
 
 ## Limitations and Honesty Notes
 
-* Pure-logic modules (risk, hysteresis, timers, DSP) are unit-tested on a PC. The firmware hardware paths and the Flutter app have **not** been run on a physical MYOSA board or device by the author of this scaffold; expect small fixes (pins, library versions).
-* It estimates indicators only: no diagnosis of heat stress, no WBGT, no humidity or physiological input.
-* BMP180 temperature is affected by body-worn placement and self-heating.
-* Thresholds are initial values needing validation against reference instruments and field trials with real workers.
-* Forearm placement still needs the planned wrist-vs-forearm validation.
-* Cloud synchronisation depends on connectivity; alerts do not.
-* The prototype uses `setInsecure()` TLS; set `MQTT_CA_CERT` before real deployment.
-* **Future work:** larger validation datasets, humidity and physiological sensing, field deployment.
+* The numbers in the Results section marked *synthetic* are placeholders, not measurements; replace them before relying on them.
+* Pure-logic modules (gait, analysis, Demo timeline) are unit-tested on a PC and pass. The Arduino hardware paths, Firebase REST client and Flutter app have **not** been fully run on a real board/device by the author of this scaffold; expect small fixes (library versions, axis/sign, I2C).
+* All thresholds are **provisional** and must be calibrated from recordings. No patient data are used; clinical validity requires an ethics-approved study with informed consent.
+* One sensor means one leg at a time; real-time two-sided analysis needs a second sensor.
+* The prototype uses `setInsecure()` TLS. Pin the Google root CA before any real use, and test the rules in the Firebase Rules Playground.
+* Cloud sync depends on connectivity; local feedback does not.
+* **Future work:** second sensor, clinical validation study with ethics approval, longer-term personalisation, foot-temperature or plantar-pressure sensing.
 
 ---
 
@@ -544,20 +551,16 @@ Add your chosen open-source license here (for example MIT) and include a `LICENS
 
 ## Contribution Notes (Optional)
 
-Issues and pull requests are welcome. Please keep pure-logic changes covered by `tests/test_logic.cpp`, never commit `secrets.h` or broker credentials, and keep any new threshold clearly marked as provisional until validated.
+Issues and pull requests are welcome. Please keep pure-logic changes covered by `tests/test_logic.cpp`, never commit `secrets.h` or Firebase credentials, and keep any new threshold clearly marked as provisional until validated.
 
 ### References
 
-1. International Labour Organization, *Working on a Warmer Planet*, Geneva: ILO, 2019.
-2. Kjellstrom et al., "Heat, human performance, and occupational health," *Annu. Rev. Public Health*, vol. 37, 2016.
-3. Flouris et al., "Workers' health and productivity under occupational heat strain," *Lancet Planet. Health*, vol. 2, no. 12, 2018.
-4. Gubernot, Anderson, Hunting, "Characterizing occupational heat-related mortality in the United States, 2000-2010," *Am. J. Ind. Med.*, vol. 58, no. 2, 2015.
-5. Bouchama and Knochel, "Heat stroke," *N. Engl. J. Med.*, vol. 346, no. 25, 2002.
-6. NIOSH, *Criteria for a Recommended Standard: Occupational Exposure to Heat and Hot Environments*, 2016.
-7. ISO 7243:2017, Assessment of heat stress using the WBGT index.
-8. Notley, Flouris, Kenny, "On the use of wearable physiological monitors to assess heat strain during occupational heat stress," *Appl. Physiol. Nutr. Metab.*, vol. 43, no. 9, 2018.
-9. Bao and Intille, "Activity recognition from user-annotated acceleration data," 2004.
-10. Mannini and Sabatini, "Machine learning methods for classifying human physical activity from on-body accelerometers," *Sensors*, vol. 10, no. 2, 2010.
-11. Dang et al., "Assessing the impact of body location on the accuracy of detecting daily activities with accelerometer data," *iScience*, vol. 27, no. 2, 2024.
-12. Warden and Situnayake, *TinyML*, O'Reilly, 2019.
-13. Hymel et al., "Edge Impulse: An MLOps platform for tiny machine learning," MLSys 2023.
+1. International Diabetes Federation, *IDF Diabetes Atlas*, 11th ed.
+2. Armstrong, Boulton, Bus, "Diabetic foot ulcers and their recurrence," *N. Engl. J. Med.*, vol. 376, no. 24, 2017.
+3. IWGDF Guidelines on the prevention of foot ulcers in persons with diabetes.
+4. Tao et al., "Gait analysis using wearable sensors," *Sensors*, vol. 12, no. 2, 2012.
+5. Moe-Nilssen and Helbostad, "Estimation of gait cycle characteristics by trunk accelerometry," *J. Biomech.*, vol. 37, no. 1, 2004.
+6. Bao and Intille, "Activity recognition from user-annotated acceleration data," *Pervasive Computing*, LNCS 3001, 2004.
+7. Mannini and Sabatini, "Machine learning methods for classifying human physical activity from on-body accelerometers," *Sensors*, vol. 10, no. 2, 2010.
+8. Warden and Situnayake, *TinyML*, O'Reilly, 2019.
+9. Hymel et al., "Edge Impulse: An MLOps platform for tiny machine learning," MLSys 2023.
